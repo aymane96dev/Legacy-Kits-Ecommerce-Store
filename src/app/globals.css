@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@layer base {
+  :root {
+    --background: #F3EBDD;
+    --foreground: #171717;
+    --primary: #B5121B;
+    --primary-foreground: #F3EBDD;
+    --secondary: #171717;
+    --secondary-foreground: #F3EBDD;
+    --gold: #B69A64;
+    --gold-foreground: #171717;
+    --muted: #E8DECE;
+    --muted-foreground: #605748;
+    --border: #D8CCA8;
+    --input: #D8CCA8;
+    --ring: #B5121B;
+    --card: #FAF6ED;
+    --card-foreground: #171717;
+    --cream: #F3EBDD;
+    --charcoal: #171717;
+    --primary-red: #B5121B;
+    --vintage-gold: #B69A64;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: #F3EBDD;
+  --color-charcoal: #171717;
+  --color-primary-red: #B5121B;
+  --color-vintage-gold: #B69A64;
+
+  --font-bebas: var(--font-bebas);
+  --font-inter: var(--font-inter);
+  --font-playfair: var(--font-playfair);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-bebas), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.font-editorial {
+  font-family: var(--font-playfair), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.font-sans {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Vintage paper & heraldic borders */
+.vintage-border {
+  border: 1px solid var(--border);
+}
+
+.vintage-divider {
+  border-color: var(--border);
+}
+
+.gold-shimmer {
+  background: linear-gradient(135deg, #B69A64 0%, #E3D3B0 50%, #B69A64 100%);
 }
