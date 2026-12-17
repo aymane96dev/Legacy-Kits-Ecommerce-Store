@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Shield, Sparkles, ArrowRight, Check, History, Award, Compass } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -11,63 +12,20 @@ import { PriceDisplay } from "@/components/common/price-display";
 import { AddToBagButton } from "@/components/common/add-to-bag-button";
 import { useLanguage } from "@/context/language-context";
 
-const FEATURED_KITS: KitItem[] = [
-  {
-    id: "lk-001",
-    club: "Netherlands National Team",
-    season: "1988",
-    type: "Home",
-    era: "1980s",
-    badgeText: "European Champions",
-    price: 850,
-    currency: "GBP",
-    condition: "Mint Vintage",
-    provenance: "Adidas Trefoil geometric jacquard masterpiece. Worn during the UEFA Euro 1988 triumph in Munich.",
-    features: ["Sublimated Geometric Knit", "Flock Federation Crest", "Made in West Germany"],
-  },
-  {
-    id: "lk-002",
-    club: "SSC Napoli",
-    season: "1989-1990",
-    type: "Away",
-    era: "1980s",
-    badgeText: "Scudetto Era",
-    price: 720,
-    currency: "GBP",
-    condition: "Mint Vintage",
-    provenance: "Ennerre NR sponsor Mars edition from Maradona's second historic Serie A championship season.",
-    features: ["Heavyweight Acrylic Weave", "Direct Embroidered Crest", "Painted Mars Sponsor"],
-  },
-  {
-    id: "lk-003",
-    club: "Arsenal FC",
-    season: "1991-1993",
-    type: "Away",
-    era: "1990s",
-    badgeText: "Bruised Banana Grail",
-    price: 690,
-    currency: "GBP",
-    condition: "Excellent",
-    provenance: "The iconic chevron pattern by Adidas with JVC felt sponsor. One of the most sought-after designs in football history.",
-    features: ["Iconic Chevron Sublimation", "Felt JVC Sponsor", "Original Trefoil Tagging"],
-  },
-  {
-    id: "lk-004",
-    club: "AC Milan",
-    season: "1993-1994",
-    type: "Home",
-    era: "1990s",
-    badgeText: "Athens Double Winners",
-    price: 540,
-    currency: "GBP",
-    condition: "Mint Vintage",
-    provenance: "Lotto Motta red and black stripes from the legendary 4-0 Champions League final thrashing of Barcelona in Athens.",
-    features: ["Sublimated Stella Star", "Motta Felt Logo", "Embossed Lotto Pattern"],
-  },
-];
-
 export function HomeContent() {
   const { t } = useLanguage();
+  const [featuredKits, setFeaturedKits] = useState<KitItem[]>([]);
+
+  useEffect(() => {
+    fetch("/api/products?limit=4")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to fetch"))))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          setFeaturedKits(data.items);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="flex flex-col flex-1">
@@ -187,15 +145,17 @@ export function HomeContent() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button variant="charcoal" size="sm">
-                {t.home.viewAll}
-              </Button>
+              <Link href="/products">
+                <Button variant="charcoal" size="sm">
+                  {t.home.viewAll}
+                </Button>
+              </Link>
             </div>
           </div>
 
           {/* Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {FEATURED_KITS.map((kit) => (
+            {featuredKits.map((kit) => (
               <Card key={kit.id} className="flex flex-col h-full group bg-card">
                 {/* Visual Header / Mock jersey canvas */}
                 <div className="relative aspect-3/4 bg-[#EAE0CD] border-b border-border flex flex-col items-center justify-center p-6 overflow-hidden">
