@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Shield, Sparkles, ArrowRight, Check, History, Award, Compass } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -144,9 +145,11 @@ export function HomeContent() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button variant="charcoal" size="sm">
-                {t.home.viewAll}
-              </Button>
+              <Link href="/products">
+                <Button variant="charcoal" size="sm">
+                  {t.home.viewAll}
+                </Button>
+              </Link>
             </div>
           </div>
 
