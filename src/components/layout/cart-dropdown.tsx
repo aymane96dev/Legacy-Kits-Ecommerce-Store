@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { ShoppingCart, Plus, Minus, Trash2, X, ArrowRight, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { useCurrency } from "@/context/currency-context";
@@ -230,18 +231,20 @@ export function CartDropdown() {
                     <span>{t.cart.clear}</span>
                   </Button>
 
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="flex-1 h-10 gap-2 font-sans tracking-widest font-semibold uppercase text-xs"
-                    onClick={() => {
-                      alert(t.cart.checkoutAlert);
-                      setIsOpen(false);
-                    }}
+                  <Link
+                    href="/buy-now"
+                    onClick={() => setIsOpen(false)}
+                    className="flex-1"
                   >
-                    <span>{t.cart.checkout}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full h-10 gap-2 font-sans tracking-widest font-semibold uppercase text-xs"
+                    >
+                      <span>{t.cart.checkout}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
                 </div>
 
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground font-sans uppercase tracking-wider pt-1">
