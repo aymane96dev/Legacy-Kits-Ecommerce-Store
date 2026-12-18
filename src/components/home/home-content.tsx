@@ -24,7 +24,7 @@ export function HomeContent() {
           setFeaturedKits(data.items);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
@@ -146,7 +146,7 @@ export function HomeContent() {
 
             <div className="flex items-center gap-2">
               <Link href="/products">
-                <Button variant="charcoal" size="sm">
+                <Button className="cursor-pointer" variant="charcoal" size="sm">
                   {t.home.viewAll}
                 </Button>
               </Link>
