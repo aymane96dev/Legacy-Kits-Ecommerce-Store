@@ -132,7 +132,7 @@ export function HomeContent() {
                     <span className="font-heading text-3xl text-primary-red group-hover:text-charcoal transition-colors">
                       {era.era}
                     </span>
-                    <History className="w-4 h-4 text-vintage-gold group-hover:rotate-45 transition-transform" />
+                    <History className="w-4 h-4 text-primary-red group-hover:rotate-45 transition-transform" />
                   </div>
                   <h3 className="font-heading text-xl text-charcoal tracking-wide mb-1">
                     {era.title}
