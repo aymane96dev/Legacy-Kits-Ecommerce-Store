@@ -31,10 +31,16 @@ export function HomeContent() {
     <div className="flex flex-col flex-1">
       {/* Hero Section */}
       <section className="relative border-b border-border bg-[#ECE4D4] py-16 md:py-24 overflow-hidden">
-        {/* Subtle background heritage watermark */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center font-heading text-[18vw] text-charcoal select-none">
-          LEGACY KITS
-        </div>
+        {/* Responsive Hero Background Image */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[url('/images/hero-kits.jpg')] bg-cover bg-center scale-105 blur-[3px]"
+        />
+        {/* Theme-compatible #ECE4D4 overlay */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[#ECE4D4]/75 backdrop-blur-[2px]"
+        />
 
         <Container size="wide" className="relative z-10">
           <div className="max-w-3xl space-y-6">
