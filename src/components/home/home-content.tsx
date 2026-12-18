@@ -116,20 +116,31 @@ export function HomeContent() {
             {t.home.eras.map((era) => (
               <div
                 key={era.era}
-                className="group border border-border p-6 bg-background hover:border-vintage-gold hover:bg-[#FAF4E8] transition-all duration-200 cursor-pointer"
+                className="group relative overflow-hidden border border-border p-6 bg-[#ECE4D4] hover:border-vintage-gold transition-all duration-200 cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-heading text-3xl text-primary-red group-hover:text-charcoal transition-colors">
-                    {era.era}
-                  </span>
-                  <History className="w-4 h-4 text-vintage-gold group-hover:rotate-45 transition-transform" />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] transition-transform duration-300 group-hover:scale-110"
+                  style={{ backgroundImage: `url('/images/eras/${era.era}.jpg')` }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#ECE4D4]/75 backdrop-blur-[2px] group-hover:bg-[#ECE4D4]/65 transition-colors duration-200"
+                />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-heading text-3xl text-primary-red group-hover:text-charcoal transition-colors">
+                      {era.era}
+                    </span>
+                    <History className="w-4 h-4 text-vintage-gold group-hover:rotate-45 transition-transform" />
+                  </div>
+                  <h3 className="font-heading text-xl text-charcoal tracking-wide mb-1">
+                    {era.title}
+                  </h3>
+                  <p className="text-xs font-sans text-muted-foreground leading-relaxed">
+                    {era.desc}
+                  </p>
                 </div>
-                <h3 className="font-heading text-xl text-charcoal tracking-wide mb-1">
-                  {era.title}
-                </h3>
-                <p className="text-xs font-sans text-muted-foreground leading-relaxed">
-                  {era.desc}
-                </p>
               </div>
             ))}
           </div>
