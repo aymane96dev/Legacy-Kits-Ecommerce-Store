@@ -24,17 +24,23 @@ export function HomeContent() {
           setFeaturedKits(data.items);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
     <div className="flex flex-col flex-1">
       {/* Hero Section */}
       <section className="relative border-b border-border bg-[#ECE4D4] py-16 md:py-24 overflow-hidden">
-        {/* Subtle background heritage watermark */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center font-heading text-[18vw] text-charcoal select-none">
-          LEGACY KITS
-        </div>
+        {/* Responsive Hero Background Image */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[url('/images/hero-kits.jpg')] bg-cover bg-center scale-105 blur-[3px]"
+        />
+        {/* Theme-compatible #ECE4D4 overlay */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[#ECE4D4]/75 backdrop-blur-[2px]"
+        />
 
         <Container size="wide" className="relative z-10">
           <div className="max-w-3xl space-y-6">
@@ -110,20 +116,31 @@ export function HomeContent() {
             {t.home.eras.map((era) => (
               <div
                 key={era.era}
-                className="group border border-border p-6 bg-background hover:border-vintage-gold hover:bg-[#FAF4E8] transition-all duration-200 cursor-pointer"
+                className="group relative overflow-hidden border border-border p-6 bg-[#ECE4D4] hover:border-vintage-gold transition-all duration-200 cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-heading text-3xl text-primary-red group-hover:text-charcoal transition-colors">
-                    {era.era}
-                  </span>
-                  <History className="w-4 h-4 text-vintage-gold group-hover:rotate-45 transition-transform" />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px] transition-transform duration-300 group-hover:scale-110"
+                  style={{ backgroundImage: `url('/images/eras/${era.era}.jpg')` }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#ECE4D4]/75 backdrop-blur-[2px] group-hover:bg-[#ECE4D4]/65 transition-colors duration-200"
+                />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-heading text-3xl text-primary-red group-hover:text-charcoal transition-colors">
+                      {era.era}
+                    </span>
+                    <History className="w-4 h-4 text-vintage-gold group-hover:rotate-45 transition-transform" />
+                  </div>
+                  <h3 className="font-heading text-xl text-charcoal tracking-wide mb-1">
+                    {era.title}
+                  </h3>
+                  <p className="text-xs font-sans text-muted-foreground leading-relaxed">
+                    {era.desc}
+                  </p>
                 </div>
-                <h3 className="font-heading text-xl text-charcoal tracking-wide mb-1">
-                  {era.title}
-                </h3>
-                <p className="text-xs font-sans text-muted-foreground leading-relaxed">
-                  {era.desc}
-                </p>
               </div>
             ))}
           </div>
@@ -146,7 +163,7 @@ export function HomeContent() {
 
             <div className="flex items-center gap-2">
               <Link href="/products">
-                <Button variant="charcoal" size="sm">
+                <Button className="cursor-pointer" variant="charcoal" size="sm">
                   {t.home.viewAll}
                 </Button>
               </Link>

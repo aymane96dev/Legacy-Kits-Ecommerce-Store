@@ -84,3 +84,8 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .gold-shimmer {
   background: linear-gradient(135deg, #B69A64 0%, #E3D3B0 50%, #B69A64 100%);
 }
+
+button,
+a {
+  cursor: pointer;
+}
