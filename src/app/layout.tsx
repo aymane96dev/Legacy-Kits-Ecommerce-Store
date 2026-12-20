@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CurrencyProvider } from "@/context/currency-context";
 import { CartProvider } from "@/context/cart-context";
+import { FavoritesProvider } from "@/context/favorites-context";
 import { LanguageProvider } from "@/context/language-context";
 
 const bebasNeue = Bebas_Neue({
@@ -51,10 +52,12 @@ export default function RootLayout({
         <LanguageProvider>
           <CurrencyProvider>
             <CartProvider>
-              <AnnouncementBar />
-              <Header />
-              <main className="flex-1 flex flex-col">{children}</main>
-              <Footer />
+              <FavoritesProvider>
+                <AnnouncementBar />
+                <Header />
+                <main className="flex-1 flex flex-col">{children}</main>
+                <Footer />
+              </FavoritesProvider>
             </CartProvider>
           </CurrencyProvider>
         </LanguageProvider>

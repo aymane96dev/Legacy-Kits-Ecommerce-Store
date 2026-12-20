@@ -10,6 +10,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { KitItem } from "@/types";
 import { PriceDisplay } from "@/components/common/price-display";
 import { AddToBagButton } from "@/components/common/add-to-bag-button";
+import { FavoriteButton } from "@/components/common/favorite-button";
 import { useLanguage } from "@/context/language-context";
 
 export function HomeContent() {
@@ -184,6 +185,11 @@ export function HomeContent() {
                   <div className="absolute top-3 right-3 z-10">
                     <Badge variant="vintage">{kit.condition}</Badge>
                   </div>
+
+                  <FavoriteButton
+                    kit={kit}
+                    className="absolute bottom-3 right-3 z-10 backdrop-blur-xs"
+                  />
 
                   {/* Stylized jersey display placard */}
                   <div className="flex flex-col items-center justify-center text-center p-4 border border-charcoal/15 bg-background/80 w-full h-full">

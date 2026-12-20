@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Search, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import type { KitCondition, KitEra, KitItem } from "@/types";
 import { AddToBagButton } from "@/components/common/add-to-bag-button";
+import { FavoriteButton } from "@/components/common/favorite-button";
 import { PriceDisplay } from "@/components/common/price-display";
 
 interface ProductsResponse {
@@ -216,15 +217,18 @@ export default function ProductsPage() {
               className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-950"
             >
               <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-                    {kit.era} • {kit.type}
-                  </span>
-                  {kit.badgeText && (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-                      {kit.badgeText}
+                <div className="mb-3 flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
+                      {kit.era} • {kit.type}
                     </span>
-                  )}
+                    {kit.badgeText && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                        {kit.badgeText}
+                      </span>
+                    )}
+                  </div>
+                  <FavoriteButton kit={kit} className="h-8 w-8 shrink-0" />
                 </div>
 
                 <h2 className="text-lg font-semibold">
