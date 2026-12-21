@@ -71,7 +71,7 @@ export function HomeContent() {
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Button>
 
-              <Link href="/authentication">
+              <Link href="/12-point-auth">
                 <Button variant="outline" size="lg" className="gap-2">
                   <Shield className="w-4 h-4 text-vintage-gold" />
                   <span>{t.home.authCta}</span>

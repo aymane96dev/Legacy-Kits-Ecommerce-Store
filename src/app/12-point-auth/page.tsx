@@ -177,12 +177,13 @@ export default function AuthenticationPage() {
               </div>
 
               {/* Hero Image Container */}
-              <div className="relative w-full aspect-[16/10] bg-black overflow-hidden border border-white/10">
+              <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-black overflow-hidden border border-white/10">
                 <Image
-                  src="/images/hero-kits.jpg"
+                  src="/images/12-points-auth.jpg"
                   alt="Vintage football shirt authentication showcase"
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-contain sm:object-cover object-center"
                   priority
                 />
               </div>
