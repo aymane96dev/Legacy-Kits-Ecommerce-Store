@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ShieldCheck,
   BadgeCheck,
@@ -155,6 +156,89 @@ export default function AuthenticationPage() {
             <p className="font-editorial italic text-lg sm:text-xl text-muted-foreground leading-relaxed">
               Divided into four categories to verify every shirt from crest to dispatch.
             </p>
+          </div>
+        </Container>
+      </section>
+
+      {/* Showcase Card on top of content */}
+      <section className="pt-12 md:pt-16">
+        <Container size="wide">
+          <div className="max-w-3xl mx-auto border border-border shadow-xl overflow-hidden bg-card">
+            {/* Dark Top Section (adapted to store charcoal & vintage gold palette) */}
+            <div className="bg-charcoal text-cream p-5 sm:p-6 space-y-5">
+              {/* Card Top Bar */}
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-heading text-sm sm:text-base tracking-[0.2em] uppercase text-cream">
+                  Legacy Kits
+                </span>
+                <span className="px-3 py-1 rounded-full bg-vintage-gold/20 border border-vintage-gold/50 text-vintage-gold text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.18em]">
+                  Our Standard
+                </span>
+              </div>
+
+              {/* Hero Image Container */}
+              <div className="relative w-full aspect-[16/10] bg-black overflow-hidden border border-white/10">
+                <Image
+                  src="/images/hero-kits.jpg"
+                  alt="Vintage football shirt authentication showcase"
+                  fill
+                  className="object-cover"
+                  priority
+                />
+              </div>
+
+              {/* Headline & Subtitle */}
+              <div className="space-y-1.5">
+                <h2 className="font-heading text-2xl sm:text-3xl tracking-wide text-cream uppercase">
+                  Authenticity is in the details.
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-cream/75">
+                  12 points. One standard. A deeper respect for football heritage.
+                </p>
+              </div>
+
+              {/* 12 / 12 Highlight Box */}
+              <div className="bg-white/5 border border-vintage-gold/30 p-4 space-y-1">
+                <p className="font-heading text-2xl sm:text-3xl tracking-wider text-vintage-gold leading-none">
+                  12 / 12
+                </p>
+                <p className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-cream/70">
+                  Our Product Verification Framework
+                </p>
+              </div>
+            </div>
+
+            {/* Light Bottom Section */}
+            <div className="bg-card p-5 sm:p-6 space-y-4">
+              <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
+                The Verification Process
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { range: "01–03", label: "Identity" },
+                  { range: "04–06", label: "Materials" },
+                  { range: "07–09", label: "Design & Fit" },
+                  { range: "10–12", label: "Quality Control" },
+                ].map((step) => (
+                  <div
+                    key={step.range}
+                    className="border border-border bg-background/60 p-4 space-y-1"
+                  >
+                    <p className="font-heading text-lg text-charcoal tracking-wider">
+                      {step.range}
+                    </p>
+                    <p className="font-sans text-xs text-muted-foreground">
+                      {step.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <p className="font-sans text-[11px] text-muted-foreground pt-1">
+                Every product is reviewed against the applicable criteria before dispatch.
+              </p>
+            </div>
           </div>
         </Container>
       </section>
