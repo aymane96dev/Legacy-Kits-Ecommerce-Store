@@ -71,10 +71,12 @@ export function HomeContent() {
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Button>
 
-              <Button variant="outline" size="lg" className="gap-2">
-                <Shield className="w-4 h-4 text-vintage-gold" />
-                <span>{t.home.authCta}</span>
-              </Button>
+              <Link href="/authentication">
+                <Button variant="outline" size="lg" className="gap-2">
+                  <Shield className="w-4 h-4 text-vintage-gold" />
+                  <span>{t.home.authCta}</span>
+                </Button>
+              </Link>
             </div>
 
             {/* Micro Credential Badges */}
