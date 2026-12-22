@@ -12,12 +12,12 @@ export function Navbar({ className }: { className?: string }) {
   const { t } = useLanguage();
 
   const navItems: NavItem[] = [
-    { label: t.nav.archive, href: "/archive" },
-    { label: t.nav.clubs, href: "/clubs" },
-    { label: t.nav.nations, href: "/nations" },
-    { label: t.nav.goldenEra, href: "/era/80s-90s", badge: t.nav.badgeRare },
-    { label: t.nav.grails, href: "/grails", badge: t.nav.badgeVerified },
-    { label: t.nav.stories, href: "/stories" },
+    { label: t.nav.archive, href: "/products" },
+    { label: t.nav.clubs, href: "/products?category=clubs" },
+    { label: t.nav.nations, href: "/products?category=nations" },
+    { label: t.nav.goldenEra, href: "/products?era=1980s-1990s", badge: t.nav.badgeRare },
+    { label: t.nav.grails, href: "/products?condition=Match+Worn", badge: t.nav.badgeVerified },
+    { label: t.nav.stories, href: "/products?provenance=true" },
   ];
 
   return (

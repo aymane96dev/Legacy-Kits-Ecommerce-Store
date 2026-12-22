@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Search, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import type { KitCondition, KitEra, KitItem } from "@/types";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Search, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
+import type { KitCondition, KitItem } from "@/types";
+import type { ProductCategory } from "@/lib/products";
 import { AddToBagButton } from "@/components/common/add-to-bag-button";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { PriceDisplay } from "@/components/common/price-display";
@@ -15,7 +17,18 @@ interface ProductsResponse {
   totalPages: number;
 }
 
-const ERAS: KitEra[] = ["1970s", "1980s", "1990s", "2000s"];
+const ERA_OPTIONS = [
+  { value: "1970s-1980s", label: "70s - 80s" },
+  { value: "1980s-1990s", label: "80s - 90s" },
+  { value: "1990s-2000s", label: "1990s - 2000s" },
+  { value: "after-2000s", label: "After 2000s" },
+];
+
+const CATEGORY_OPTIONS: { value: ProductCategory; label: string }[] = [
+  { value: "clubs", label: "Club Originals" },
+  { value: "nations", label: "National Squads" },
+];
+
 const TYPES: KitItem["type"][] = ["Home", "Away", "Third", "Special Edition"];
 const CONDITIONS: KitCondition[] = [
   "Deadstock / NWT",
@@ -25,13 +38,37 @@ const CONDITIONS: KitCondition[] = [
   "Excellent",
 ];
 
-export default function ProductsPage() {
-  const [search, setSearch] = useState("");
-  const [era, setEra] = useState<KitEra | "">("");
-  const [type, setType] = useState<KitItem["type"] | "">("");
-  const [condition, setCondition] = useState<KitCondition | "">("");
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const [category, setCategory] = useState<ProductCategory | "">(
+    (searchParams.get("category") as ProductCategory | "") || ""
+  );
+  const [era, setEra] = useState(searchParams.get("era") ?? "");
+  const [type, setType] = useState<KitItem["type"] | "">(
+    (searchParams.get("type") as KitItem["type"] | "") || ""
+  );
+  const [condition, setCondition] = useState<KitCondition | "">(
+    (searchParams.get("condition") as KitCondition | "") || ""
+  );
+  const [provenance, setProvenance] = useState(
+    searchParams.get("provenance") === "true"
+  );
   const [page, setPage] = useState(1);
   const limit = 6;
+
+  // Sync filters when navigating via navbar links with query params
+  useEffect(() => {
+    setSearch(searchParams.get("search") ?? "");
+    setCategory((searchParams.get("category") as ProductCategory | "") || "");
+    setEra(searchParams.get("era") ?? "");
+    setType((searchParams.get("type") as KitItem["type"] | "") || "");
+    setCondition((searchParams.get("condition") as KitCondition | "") || "");
+    setProvenance(searchParams.get("provenance") === "true");
+    setPage(1);
+  }, [searchParams]);
 
   const [data, setData] = useState<ProductsResponse>({
     items: [],
@@ -52,9 +89,11 @@ export default function ProductsPage() {
         limit: String(limit),
       });
       if (search.trim()) params.set("search", search.trim());
+      if (category) params.set("category", category);
       if (era) params.set("era", era);
       if (type) params.set("type", type);
       if (condition) params.set("condition", condition);
+      if (provenance) params.set("provenance", "true");
 
       const res = await fetch(`/api/products?${params.toString()}`, {
         cache: "no-store",
@@ -69,7 +108,7 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, era, type, condition, page]);
+  }, [search, category, era, type, condition, provenance, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -80,10 +119,13 @@ export default function ProductsPage() {
 
   const handleReset = () => {
     setSearch("");
+    setCategory("");
     setEra("");
     setType("");
     setCondition("");
+    setProvenance(false);
     setPage(1);
+    router.replace("/products", { scroll: false });
   };
 
   return (
@@ -96,82 +138,120 @@ export default function ProductsPage() {
       </div>
 
       {/* Search & Filters */}
-      <section className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900/50 md:grid-cols-5">
-        <div className="relative md:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search club, nation, season, sponsor..."
-            className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-neutral-300"
-          />
-        </div>
+      <section className="mb-8 space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
+          <div className="relative md:col-span-2">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search club, nation, season, sponsor..."
+              className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-neutral-300"
+            />
+          </div>
 
-        <select
-          value={era}
-          onChange={(e) => {
-            setEra(e.target.value as KitEra | "");
-            setPage(1);
-          }}
-          aria-label="Filter by era"
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
-        >
-          <option value="">All Eras</option>
-          {ERAS.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value as KitItem["type"] | "");
-            setPage(1);
-          }}
-          aria-label="Filter by kit type"
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
-        >
-          <option value="">All Types</option>
-          {TYPES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-        <div className="flex gap-2">
           <select
-            value={condition}
+            value={category}
             onChange={(e) => {
-              setCondition(e.target.value as KitCondition | "");
+              setCategory(e.target.value as ProductCategory | "");
               setPage(1);
             }}
-            aria-label="Filter by condition"
-            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
+            aria-label="Filter by category"
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
           >
-            <option value="">All Conditions</option>
-            {CONDITIONS.map((item) => (
+            <option value="">All Teams</option>
+            {CATEGORY_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={era}
+            onChange={(e) => {
+              setEra(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by era"
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <option value="">All Eras</option>
+            {ERA_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={type}
+            onChange={(e) => {
+              setType(e.target.value as KitItem["type"] | "");
+              setPage(1);
+            }}
+            aria-label="Filter by kit type"
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
+          >
+            <option value="">All Types</option>
+            {TYPES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
             ))}
           </select>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            title="Reset filters"
-            className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:bg-neutral-800"
-          >
-            <RotateCcw className="h-4 w-4" />
-          </button>
+          <div className="flex gap-2">
+            <select
+              value={condition}
+              onChange={(e) => {
+                setCondition(e.target.value as KitCondition | "");
+                setPage(1);
+              }}
+              aria-label="Filter by condition"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-950"
+            >
+              <option value="">All Conditions</option>
+              {CONDITIONS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              title="Reset filters"
+              className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:bg-neutral-800"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </div>
         </div>
+
+        {provenance && (
+          <div className="flex items-center gap-2 pt-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              Provenance & Stories
+              <button
+                type="button"
+                onClick={() => {
+                  setProvenance(false);
+                  setPage(1);
+                }}
+                aria-label="Remove provenance filter"
+                className="hover:text-amber-700"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          </div>
+        )}
       </section>
 
       {/* Results count */}
@@ -307,5 +387,19 @@ export default function ProductsPage() {
         </button>
       </nav>
     </main>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="h-64 animate-pulse rounded-xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900" />
+        </main>
+      }
+    >
+      <ProductsContent />
+    </Suspense>
   );
 }
