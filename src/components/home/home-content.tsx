@@ -247,29 +247,30 @@ export function HomeContent() {
       </section>
 
       {/* The Heritage Guarantee Editorial Section */}
-      <section className="bg-charcoal text-cream py-16 md:py-20 border-t border-vintage-gold/30">
-        <Container size="narrow" className="text-center space-y-6">
-          <div className="inline-flex items-center gap-2 border border-vintage-gold/50 px-4 py-1.5">
-            <Compass className="w-4 h-4 text-vintage-gold" />
-            <span className="text-xs uppercase tracking-[0.3em] font-sans text-vintage-gold font-semibold">
+      <section className="bg-background border-t border-border text-[#1C1C1A] px-8 py-16 md:py-20">
+        <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
+          <div className="inline-flex items-center gap-2 border border-[#B18B40]/70 bg-[#FCF9F5]/70 px-4 py-1.5 mb-7">
+            <Compass className="w-[15px] h-[15px] text-[#5E4200]" />
+            <span className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#5E4200]">
               {t.home.standardBadge}
             </span>
           </div>
 
-          <h2 className="font-heading text-4xl sm:text-5xl md:text-6xl tracking-wide text-cream">
+          <h2 className="font-heading text-3xl md:text-[46px] font-semibold tracking-[0.03em] uppercase text-[#1C1C1A] leading-tight mb-5">
             {t.home.standardTitle}
           </h2>
 
-          <p className="font-editorial italic text-base sm:text-lg text-[#CCC2AF] leading-relaxed max-w-xl mx-auto">
+          <p className="font-editorial italic text-lg md:text-[20px] text-[#414844] leading-relaxed max-w-[44rem] mb-9 text-pretty">
             {t.home.standardQuote}
           </p>
 
-          <div className="pt-4 flex justify-center gap-4">
-            <Button variant="gold" size="lg">
-              {t.home.standardCta}
-            </Button>
-          </div>
-        </Container>
+          <Link
+            href="/12-point-auth"
+            className="inline-flex items-center justify-center bg-[#B4995E] hover:bg-[#C5AA6E] text-[#141412] font-sans text-xs font-semibold tracking-[0.16em] uppercase px-8 py-4 transition-colors focus:outline-none focus:ring-2 focus:ring-[#5E4200] focus:ring-offset-2 focus:ring-offset-background"
+          >
+            {t.home.standardCta}
+          </Link>
+        </div>
       </section>
     </div>
   );

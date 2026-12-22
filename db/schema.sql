@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS products (
     condition IN ('Deadstock / NWT', 'Mint Vintage', 'Match Issue', 'Match Worn', 'Excellent')
   ),
   provenance TEXT NOT NULL,
+  story TEXT,
   features TEXT[] NOT NULL DEFAULT '{}',
   stock INTEGER NOT NULL DEFAULT 1 CHECK (stock >= 0),
   image_url TEXT,
