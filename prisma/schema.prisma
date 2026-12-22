@@ -20,6 +20,7 @@ model Product {
   currency    String      @default("GBP")
   condition   String
   provenance  String
+  story       String?
   features    String[]    @default([])
   stock       Int         @default(1)
   imageUrl    String?     @map("image_url")

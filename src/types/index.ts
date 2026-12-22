@@ -26,6 +26,7 @@ export interface KitItem {
   currency: string;
   condition: KitCondition;
   provenance: string;
+  story?: string;
   features: string[];
 }
 

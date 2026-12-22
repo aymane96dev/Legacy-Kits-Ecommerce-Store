@@ -2,13 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search, Heart, Menu, X, Shield } from "lucide-react";
+import { Menu, X, Shield } from "lucide-react";
 import { Container } from "./container";
 import { Navbar } from "./navbar";
 import { Logo } from "@/components/common/logo";
 import { Button } from "@/components/ui/button";
 import { CurrencySelector } from "./currency-selector";
 import { CartDropdown } from "./cart-dropdown";
+import { SearchDropdown } from "./search-dropdown";
+import { FavoritesDropdown } from "./favorites-dropdown";
 import { LanguageSelector } from "./language-selector";
 import { useLanguage } from "@/context/language-context";
 
@@ -49,24 +51,9 @@ export function Header() {
         <div className="flex items-center gap-1 sm:gap-2">
           <LanguageSelector />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 text-charcoal hover:text-primary-red transition-colors"
-            aria-label={t.header.searchLabel}
-          >
-            <Search className="w-4 h-4" />
-          </Button>
+          <SearchDropdown />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden sm:flex h-9 w-9 text-charcoal hover:text-primary-red transition-colors relative"
-            aria-label={t.header.savedLabel}
-          >
-            <Heart className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-vintage-gold rounded-full" />
-          </Button>
+          <FavoritesDropdown />
 
           <CartDropdown />
         </div>
