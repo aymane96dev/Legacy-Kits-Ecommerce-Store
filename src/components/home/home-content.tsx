@@ -66,10 +66,12 @@ export function HomeContent() {
 
             {/* Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-4">
-              <Button variant="primary" size="lg" className="gap-3 shadow-md">
-                <span>{t.home.exploreCta}</span>
-                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </Button>
+              <Link href="/products">
+                <Button variant="primary" size="lg" className="gap-3 shadow-md">
+                  <span>{t.home.exploreCta}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                </Button>
+              </Link>
 
               <Link href="/12-point-auth">
                 <Button variant="outline" size="lg" className="gap-2">
