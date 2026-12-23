@@ -47,7 +47,7 @@ export function Header() {
         {/* Center: Brand Mark */}
         <Logo className="py-0" />
 
-        {/* Right: Quick actions (Language, Search, Wishlist, Bag) */}
+        {/* Right: Quick actions (Language, Search, Wishlist, Bag, Sign Up) */}
         <div className="flex items-center gap-1 sm:gap-2">
           <LanguageSelector />
 
@@ -56,6 +56,13 @@ export function Header() {
           <FavoritesDropdown />
 
           <CartDropdown />
+
+          <Link
+            href="/signup"
+            className="ml-1 px-2.5 py-1.5 text-[11px] font-sans uppercase tracking-widest text-charcoal hover:text-primary-red border border-border rounded-md transition-colors whitespace-nowrap"
+          >
+            Sign Up
+          </Link>
         </div>
       </Container>
 
