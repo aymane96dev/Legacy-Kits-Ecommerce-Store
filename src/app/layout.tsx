@@ -8,6 +8,7 @@ import { CurrencyProvider } from "@/context/currency-context";
 import { CartProvider } from "@/context/cart-context";
 import { FavoritesProvider } from "@/context/favorites-context";
 import { LanguageProvider } from "@/context/language-context";
+import { AuthProvider } from "@/context/auth-context";
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -49,18 +50,20 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-primary-red selection:text-cream"
       >
-        <LanguageProvider>
-          <CurrencyProvider>
-            <CartProvider>
-              <FavoritesProvider>
-                <AnnouncementBar />
-                <Header />
-                <main className="flex-1 flex flex-col">{children}</main>
-                <Footer />
-              </FavoritesProvider>
-            </CartProvider>
-          </CurrencyProvider>
-        </LanguageProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <CurrencyProvider>
+              <CartProvider>
+                <FavoritesProvider>
+                  <AnnouncementBar />
+                  <Header />
+                  <main className="flex-1 flex flex-col">{children}</main>
+                  <Footer />
+                </FavoritesProvider>
+              </CartProvider>
+            </CurrencyProvider>
+          </LanguageProvider>
+        </AuthProvider>
       </body>
     </html>
   );
