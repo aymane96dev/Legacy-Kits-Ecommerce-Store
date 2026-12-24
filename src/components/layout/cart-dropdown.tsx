@@ -232,7 +232,7 @@ export function CartDropdown() {
                   </Button>
 
                   <Link
-                    href="/buy-now"
+                    href="/cart"
                     onClick={() => setIsOpen(false)}
                     className="flex-1"
                   >

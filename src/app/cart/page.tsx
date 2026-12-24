@@ -2,26 +2,37 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Hourglass,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { useCurrency } from "@/context/currency-context";
+import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 
-export default function BuyNowPage() {
+export default function CartPage() {
+  const router = useRouter();
+  const { user } = useAuth();
   const { items, updateQuantity, removeFromCart, clearCart, totalCount, totalPriceInGbp } =
     useCart();
   const { formatPrice } = useCurrency();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [postalCode, setPostalCode] = useState("");
   const [orderPlaced, setOrderPlaced] = useState(false);
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCheckout = () => {
     if (items.length === 0) return;
+    if (!user) {
+      router.push("/login");
+      return;
+    }
     clearCart();
     setOrderPlaced(true);
   };
@@ -37,7 +48,7 @@ export default function BuyNowPage() {
             Order Confirmed
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Thank you{fullName ? `, ${fullName}` : ""}. Your authenticated vintage kits are being prepared for dispatch.
+            Thank you. Your authenticated vintage kits are being prepared for dispatch.
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <Link href="/products">
@@ -63,19 +74,20 @@ export default function BuyNowPage() {
           Back to Archive
         </Link>
         <h1 className="font-heading text-4xl tracking-wider text-charcoal sm:text-5xl">
-          Buy Now — Order Summary
+          Shopping Cart
         </h1>
         <p className="text-sm text-muted-foreground">
-          Review your selected vintage kits ({totalCount} {totalCount === 1 ? "item" : "items"}) and complete your order.
+          Review your selected vintage kits ({totalCount}{" "}
+          {totalCount === 1 ? "item" : "items"}) in your cart before proceeding to checkout.
         </p>
       </div>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-12 text-center">
           <ShoppingBag className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <h2 className="text-lg font-semibold text-charcoal">Your bag is empty</h2>
+          <h2 className="text-lg font-semibold text-charcoal">Your cart is empty</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Explore our authenticated vintage football shirts to add items to your bag.
+            Explore our authenticated vintage football shirts to add items to your cart.
           </p>
           <Link href="/products" className="mt-6 inline-block">
             <Button variant="primary">Browse Vintage Kits</Button>
@@ -83,7 +95,7 @@ export default function BuyNowPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Cart Items Resume */}
+          {/* Left: Cart Items */}
           <section className="space-y-4 lg:col-span-7">
             <h2 className="font-heading text-2xl tracking-wide text-charcoal">
               Selected Kits
@@ -147,89 +159,108 @@ export default function BuyNowPage() {
             </div>
           </section>
 
-          {/* Right: Shipping & Totals */}
-          <aside className="lg:col-span-5">
-            <form
-              onSubmit={handlePlaceOrder}
-              className="space-y-5 rounded-xl border border-border bg-[#EFE6D5] p-6"
-            >
-              <h2 className="font-heading text-2xl tracking-wide text-charcoal">
-                Dispatch Details
+          {/* Right: Summary & Buyer Protection */}
+          <aside className="space-y-4 lg:col-span-5">
+            {/* Summary Card */}
+            <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
+              <h2 className="font-sans text-xl font-bold text-charcoal">
+                Summary
               </h2>
 
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Full Name"
-                  className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm outline-none focus:border-charcoal"
-                />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email Address"
-                  className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm outline-none focus:border-charcoal"
-                />
-                <input
-                  type="text"
-                  required
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street Address"
-                  className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm outline-none focus:border-charcoal"
-                />
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    required
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="City"
-                    className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm outline-none focus:border-charcoal"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="Postal Code"
-                    className="w-full rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm outline-none focus:border-charcoal"
-                  />
-                </div>
+              {/* Item Thumbnails */}
+              <div className="flex flex-wrap gap-2.5">
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-border bg-[#F7F4EF]"
+                    title={item.club}
+                  >
+                    <div className="flex h-full w-full items-center justify-center p-1 text-center text-[10px] font-semibold leading-tight text-charcoal">
+                      {item.club}
+                    </div>
+                    <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[9px] font-medium text-white">
+                      {item.quantity === 1 ? "Only 1 left" : `Qty: ${item.quantity}`}
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              <div className="space-y-2 border-t border-border/80 pt-4 text-sm">
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Shipping</span>
-                  <span>Complimentary</span>
+              {/* Price Breakdown */}
+              <div className="space-y-2.5 text-sm">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span>Items total</span>
+                  <span>{formatPrice(totalPriceInGbp)}</span>
                 </div>
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Total
+                <div className="flex items-center justify-between font-semibold text-charcoal">
+                  <span>Subtotal</span>
+                  <span>{formatPrice(totalPriceInGbp)}</span>
+                </div>
+                <div className="flex items-center justify-between text-charcoal">
+                  <span className="font-semibold">Shipping</span>
+                  <span className="font-medium text-emerald-700">Complimentary</span>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-border pt-3">
+                  <span className="text-base font-bold text-charcoal">
+                    Estimated total
                   </span>
-                  <span className="font-heading text-3xl text-charcoal">
+                  <span className="text-2xl font-bold text-charcoal">
                     {formatPrice(totalPriceInGbp)}
                   </span>
                 </div>
               </div>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="h-11 w-full font-sans text-xs font-semibold uppercase tracking-widest"
+              {/* Checkout CTA */}
+              <button
+                type="button"
+                onClick={handleCheckout}
+                className="w-full rounded-full bg-[#BA172B] hover:bg-[#93001B] active:scale-[0.995] px-6 py-0.5 text-center text-white shadow-sm transition-all"
               >
-                Confirm &amp; Buy Now
-              </Button>
+                <div className="text-sm font-bold">
+                  Checkout ({totalCount})
+                </div>
+                <div className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-medium text-white/90">
+                  <Hourglass className="h-3 w-3" />
+                  <span>Almost sold out!</span>
+                </div>
+              </button>
+            </div>
 
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-sans uppercase tracking-wider text-muted-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-vintage-gold" />
-                <span>Includes Certificate of Authenticity</span>
+            {/* Pay With & Buyer Protection Card */}
+            <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
+              <div className="space-y-3">
+                <h3 className="font-sans text-base font-bold text-charcoal">
+                  Pay with
+                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { name: "Visa", src: "/images/payments/Visa.png" },
+                    { name: "MasterCard", src: "/images/payments/MasterCard.png" },
+                    { name: "UnionPay", src: "/images/payments/UnionPay.png" },
+                    { name: "JCB", src: "/images/payments/JCB.png" },
+                    { name: "American Express", src: "/images/payments/AmericanExpress.png" },
+                  ].map((brand) => (
+                    <img
+                      key={brand.name}
+                      src={brand.src}
+                      alt={brand.name}
+                      className="h-7 w-auto rounded border border-border bg-white object-contain p-0.5"
+                    />
+                  ))}
+                </div>
               </div>
-            </form>
+
+              <div className="border-t border-border pt-4 space-y-2">
+                <h3 className="font-sans text-base font-bold text-charcoal">
+                  Buyer protection
+                </h3>
+                <div className="flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    Get a full refund if the item is not as described or not delivered
+                  </span>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       )}
