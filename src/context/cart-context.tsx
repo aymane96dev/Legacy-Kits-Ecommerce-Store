@@ -110,6 +110,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           price: kit.price,
           condition: kit.condition,
           quantity: 1,
+          imageUrl: kit.imageUrl,
         },
       ];
     }

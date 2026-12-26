@@ -391,9 +391,31 @@ function ProductsContent() {
           {data.items.map((kit) => (
             <article
               key={kit.id}
-              className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-950"
+              className="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-950"
             >
               <div>
+                <div className="relative mb-4 aspect-3/4 w-full overflow-hidden rounded-lg border border-neutral-200 bg-[#EAE0CD] dark:border-neutral-800">
+                  {kit.imageUrl ? (
+                    <img
+                      src={kit.imageUrl}
+                      alt={`${kit.club} ${kit.season} ${kit.type} kit`}
+                      className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
+                      <span className="font-heading text-4xl text-charcoal/25">
+                        {kit.season.split("-")[0]}
+                      </span>
+                      <span className="mt-1 font-heading text-lg tracking-widest text-charcoal">
+                        {kit.club}
+                      </span>
+                      <span className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+                        {kit.type}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">

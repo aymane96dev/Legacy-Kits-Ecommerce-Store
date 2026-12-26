@@ -28,6 +28,7 @@ export interface KitItem {
   provenance: string;
   story?: string;
   features: string[];
+  imageUrl?: string;
 }
 
 export interface CartItem {
@@ -38,4 +39,5 @@ export interface CartItem {
   price: number; // Base price in GBP
   condition: string;
   quantity: number;
+  imageUrl?: string;
 }

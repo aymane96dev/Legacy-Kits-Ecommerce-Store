@@ -179,8 +179,8 @@ export function HomeContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredKits.map((kit) => (
               <Card key={kit.id} className="flex flex-col h-full group bg-card">
-                {/* Visual Header / Mock jersey canvas */}
-                <div className="relative aspect-3/4 bg-[#EAE0CD] border-b border-border flex flex-col items-center justify-center p-6 overflow-hidden">
+                {/* Visual Header / Kit image or mock jersey canvas */}
+                <div className="relative aspect-3/4 bg-[#EAE0CD] border-b border-border flex flex-col items-center justify-center overflow-hidden">
                   <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
                     <Badge variant="gold">{kit.era}</Badge>
                     {kit.badgeText && <Badge variant="primary">{kit.badgeText}</Badge>}
@@ -195,18 +195,28 @@ export function HomeContent() {
                     className="absolute bottom-3 right-3 z-10 backdrop-blur-xs"
                   />
 
-                  {/* Stylized jersey display placard */}
-                  <div className="flex flex-col items-center justify-center text-center p-4 border border-charcoal/15 bg-background/80 w-full h-full">
-                    <span className="font-heading text-5xl text-charcoal/20 group-hover:text-primary-red/30 transition-colors">
-                      {kit.season.split("-")[0]}
-                    </span>
-                    <span className="font-heading text-xl text-charcoal tracking-widest mt-1">
-                      {kit.club}
-                    </span>
-                    <span className="text-[10px] uppercase font-sans tracking-[0.2em] text-muted-foreground mt-0.5">
-                      {kit.type} {t.home.shirtSuffix}
-                    </span>
-                  </div>
+                  {kit.imageUrl ? (
+                    <img
+                      src={kit.imageUrl}
+                      alt={`${kit.club} ${kit.season} ${kit.type} kit`}
+                      className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    /* Stylized jersey display placard */
+                    <div className="p-6 w-full h-full">
+                      <div className="flex flex-col items-center justify-center text-center p-4 border border-charcoal/15 bg-background/80 w-full h-full">
+                        <span className="font-heading text-5xl text-charcoal/20 group-hover:text-primary-red/30 transition-colors">
+                          {kit.season.split("-")[0]}
+                        </span>
+                        <span className="font-heading text-xl text-charcoal tracking-widest mt-1">
+                          {kit.club}
+                        </span>
+                        <span className="text-[10px] uppercase font-sans tracking-[0.2em] text-muted-foreground mt-0.5">
+                          {kit.type} {t.home.shirtSuffix}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <CardHeader>
