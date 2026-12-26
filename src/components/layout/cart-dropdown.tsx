@@ -130,19 +130,35 @@ export function CartDropdown() {
                       key={item.id}
                       className="p-3.5 hover:bg-background/60 transition-colors space-y-2.5"
                     >
-                      {/* Top Row: Title, Season & Remove Button */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h4 className="font-heading text-base text-charcoal leading-tight">
-                            {item.club}
-                          </h4>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[11px] font-sans text-muted-foreground">
-                              {item.season} • {item.type}
-                            </span>
-                            <span className="text-[9px] uppercase px-1.5 py-0.2 bg-vintage-gold/20 text-[#6E5528] border border-vintage-gold/40 font-semibold">
-                              {item.condition}
-                            </span>
+                      {/* Top Row: Preview Image, Title, Season & Remove Button */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="w-14 h-18 sm:w-16 sm:h-20 shrink-0 overflow-hidden border border-border bg-[#EAE0CD] flex items-center justify-center">
+                            {item.imageUrl ? (
+                              <img
+                                src={item.imageUrl}
+                                alt={`${item.club} ${item.season} ${item.type} kit`}
+                                className="w-full h-full object-cover object-center"
+                              />
+                            ) : (
+                              <span className="font-heading text-xs text-charcoal/40 text-center px-1">
+                                {item.season.split("-")[0]}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="min-w-0">
+                            <h4 className="font-heading text-base text-charcoal leading-tight truncate">
+                              {item.club}
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                              <span className="text-[11px] font-sans text-muted-foreground">
+                                {item.season} • {item.type}
+                              </span>
+                              <span className="text-[9px] uppercase px-1.5 py-0.2 bg-vintage-gold/20 text-[#6E5528] border border-vintage-gold/40 font-semibold">
+                                {item.condition}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
@@ -232,7 +248,7 @@ export function CartDropdown() {
                   </Button>
 
                   <Link
-                    href="/buy-now"
+                    href="/cart"
                     onClick={() => setIsOpen(false)}
                     className="flex-1"
                   >

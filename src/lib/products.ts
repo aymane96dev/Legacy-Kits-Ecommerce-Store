@@ -169,13 +169,19 @@ export async function queryProducts(
 
   const rows = await prisma.product.findMany({
     where,
+    include: {
+      images: {
+        orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        take: 1,
+      },
+    },
     orderBy: { createdAt: "desc" },
     take: limit,
     skip,
   });
 
   const items: KitItem[] = rows.map((row) => ({
-    id: row.id,
+    id: String(row.id),
     club: row.club,
     nation: row.nation ?? undefined,
     season: row.season,
@@ -188,6 +194,7 @@ export async function queryProducts(
     provenance: row.provenance,
     story: row.story ?? undefined,
     features: row.features,
+    imageUrl: row.images[0]?.imageUrl ?? row.imageUrl ?? undefined,
   }));
 
   return { items, total, page, limit, totalPages, facets };
