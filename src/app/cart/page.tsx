@@ -30,11 +30,10 @@ export default function CartPage() {
   const handleCheckout = () => {
     if (items.length === 0) return;
     if (!user) {
-      router.push("/login");
+      router.push("/login?redirect=/checkout");
       return;
     }
-    clearCart();
-    setOrderPlaced(true);
+    router.push("/checkout");
   };
 
   if (orderPlaced) {
@@ -106,16 +105,32 @@ export default function CartPage() {
                   key={item.id}
                   className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                 >
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-vintage-gold">
-                      {item.season} • {item.type}
-                    </p>
-                    <h3 className="text-base font-semibold text-charcoal">
-                      {item.club}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Condition: {item.condition}
-                    </p>
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-16 h-20 sm:w-20 sm:h-24 shrink-0 overflow-hidden rounded-md border border-border bg-[#EAE0CD] flex items-center justify-center">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={`${item.club} ${item.season} ${item.type} kit`}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      ) : (
+                        <span className="font-heading text-xs text-charcoal/40 text-center px-1">
+                          {item.season.split("-")[0]}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-vintage-gold">
+                        {item.season} • {item.type}
+                      </p>
+                      <h3 className="text-base font-semibold text-charcoal truncate">
+                        {item.club}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Condition: {item.condition}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
