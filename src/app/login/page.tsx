@@ -78,7 +78,10 @@ export default function LoginPage() {
         type: "success",
         message: "Signed in. Redirecting to your Legacy Kits archive.",
       });
-      router.push("/");
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirect");
+      const safeRedirect = redirectTo && redirectTo.startsWith("/") ? redirectTo : "/";
+      router.push(safeRedirect);
       router.refresh();
     } catch {
       setFeedback({

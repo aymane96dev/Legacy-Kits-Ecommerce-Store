@@ -240,12 +240,13 @@ export function HomeContent() {
                   </ul>
                 </CardContent>
 
-                <CardFooter className="flex items-center justify-between border-t border-border pt-4">
-                  <div>
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block font-sans">
-                      {t.home.archivalValue}
-                    </span>
-                    <PriceDisplay amountInGbp={kit.price} className="text-2xl text-charcoal block" />
+                <CardFooter className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                  <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
+                    <PriceDisplay
+                      amountInGbp={kit.price}
+                      className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
+                    />
                   </div>
 
                   <AddToBagButton kit={kit} />

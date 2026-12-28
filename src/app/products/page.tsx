@@ -474,9 +474,13 @@ function ProductsContent() {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-neutral-100 pt-4 dark:border-neutral-800">
-                <div className="text-lg font-bold">
-                  <PriceDisplay amountInGbp={kit.price} />
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800">
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
+                  <PriceDisplay
+                    amountInGbp={kit.price}
+                    className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
+                  />
                 </div>
                 <AddToBagButton kit={kit} />
               </div>
