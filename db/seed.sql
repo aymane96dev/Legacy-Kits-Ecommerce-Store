@@ -17,3 +17,21 @@ VALUES
   ('england-1990-world-cup-third', 'England', 'England', '1990', 'Third', '1990s', 'Italia 90', 250.00, 'GBP', 'Deadstock / NWT', 'Umbro Italia 90 sky blue geometric shirt, deadstock.', NULL, ARRAY['Umbro', 'Italia 90', 'Deadstock'], 1)
 ON CONFLICT (slug) DO UPDATE SET
   story = EXCLUDED.story;
+
+-- Seed product_images for products 1-14
+INSERT INTO product_images (product_id, image_url, sort_order, is_primary)
+VALUES
+  (1, '/images/kits/milan-home-kit-88-89.jpeg', 0, TRUE),
+  (2, '/images/kits/brazil-home-kit-1970.jpeg', 0, TRUE),
+  (3, '/images/kits/manutd-home-kit-92-94.jpeg', 0, TRUE),
+  (4, '/images/kits/arsenal-away-kit-91-93.jpeg', 0, TRUE),
+  (5, '/images/kits/france-home-kit-98.jpeg', 0, TRUE),
+  (6, '/images/kits/realmadrid-home-kit-01-02.jpeg', 0, TRUE),
+  (7, '/images/kits/netherlands-home-kit-88.jpeg', 0, TRUE),
+  (8, '/images/kits/juventus-away-kit-96-96.jpeg', 0, TRUE),
+  (9, '/images/kits/barcelona-home-kit-96-97.jpeg', 0, TRUE),
+  (10, '/images/kits/liverpool-home-kit-84-85.jpeg', 0, TRUE),
+  (11, '/images/kits/argentina-away-kit-86.jpeg', 0, TRUE),
+  (12, '/images/kits/intermilan-3rd-kit-97-98.jpeg', 0, TRUE),
+  (13, '/images/kits/munich-home-kit-98-99.jpeg', 0, TRUE),
+  (14, '/images/kits/england-3rd-kit-90.jpeg', 0, TRUE);
