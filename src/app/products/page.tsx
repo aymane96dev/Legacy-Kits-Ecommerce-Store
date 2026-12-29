@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   ChevronLeft,
@@ -309,11 +310,10 @@ function ProductsContent() {
             type="button"
             onClick={() => updateUrl({ provenance: !provenance, page: 1 })}
             aria-pressed={provenance}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
-              provenance
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${provenance
                 ? "border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-600 dark:bg-amber-950/60 dark:text-amber-100"
                 : "border-neutral-300 bg-white text-neutral-700 hover:border-amber-400 hover:bg-amber-50/60 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
-            }`}
+              }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
             <span>Provenance & Stories</span>
@@ -448,11 +448,10 @@ function ProductsContent() {
 
                 {kit.story && (
                   <div
-                    className={`mt-3 rounded-lg border px-3 py-2 text-xs leading-relaxed ${
-                      provenance
+                    className={`mt-3 rounded-lg border px-3 py-2 text-xs leading-relaxed ${provenance
                         ? "border-amber-300 bg-amber-50/80 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
                         : "border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300"
-                    }`}
+                      }`}
                   >
                     <span className="mb-1 flex items-center gap-1 font-semibold uppercase tracking-wider text-[10px] text-amber-800 dark:text-amber-300">
                       <BookOpen className="h-3 w-3" />
@@ -474,15 +473,27 @@ function ProductsContent() {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800">
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
-                  <PriceDisplay
-                    amountInGbp={kit.price}
-                    className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
-                  />
+              <div className="mt-6 flex flex-col gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm whitespace-nowrap shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
+                    <PriceDisplay
+                      amountInGbp={kit.price}
+                      className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
+                    />
+                  </div>
                 </div>
-                <AddToBagButton kit={kit} />
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href={`/products/${kit.id}`}
+                    className="px-4 py-2.5 rounded-lg border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF] hover:border-[#163829] text-[#163829] text-[11.5px] font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                  >
+                    <span>More Details</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                  <AddToBagButton kit={kit} className="w-full justify-center whitespace-nowrap" />
+                </div>
               </div>
             </article>
           ))}
@@ -511,11 +522,10 @@ function ProductsContent() {
             onClick={() => updateUrl({ page: pageNum })}
             disabled={loading}
             aria-current={pageNum === data.page ? "page" : undefined}
-            className={`rounded-lg px-3.5 py-2 text-sm font-medium ${
-              pageNum === data.page
+            className={`rounded-lg px-3.5 py-2 text-sm font-medium ${pageNum === data.page
                 ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
                 : "border border-neutral-300 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-            }`}
+              }`}
           >
             {pageNum}
           </button>
