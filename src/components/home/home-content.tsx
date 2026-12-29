@@ -240,16 +240,27 @@ export function HomeContent() {
                   </ul>
                 </CardContent>
 
-                <CardFooter className="flex items-center justify-between gap-3 border-t border-border pt-4">
-                  <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
-                    <PriceDisplay
-                      amountInGbp={kit.price}
-                      className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
-                    />
+                <CardFooter className="flex flex-col items-stretch gap-3 border-t border-border pt-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm whitespace-nowrap shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
+                      <PriceDisplay
+                        amountInGbp={kit.price}
+                        className="font-heading text-[20px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
+                      />
+                    </div>
                   </div>
 
-                  <AddToBagButton kit={kit} />
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      href={`/products/${kit.id}`}
+                      className="px-4 py-2.5 rounded-lg border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF] hover:border-[#163829] text-[#163829] text-[11.5px] font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                    >
+                      <span>More Details</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                    <AddToBagButton kit={kit} className="w-full justify-center whitespace-nowrap" />
+                  </div>
                 </CardFooter>
               </Card>
             ))}
