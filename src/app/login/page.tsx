@@ -1,5 +1,7 @@
 "use client";
 
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -239,6 +241,8 @@ export default function LoginPage() {
               </div>
             )}
           </form>
+
+          <GoogleAuthButton mode="signin" />
 
           {/* Card Footer */}
           <div className="mt-7 pt-5 border-t border-[#DCDAD6] flex flex-col sm:flex-row items-center justify-between gap-2 text-[12.5px] text-[#414844]">

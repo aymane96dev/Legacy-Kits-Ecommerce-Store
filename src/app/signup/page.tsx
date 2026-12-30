@@ -1,5 +1,7 @@
 "use client";
 
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -211,6 +213,7 @@ export default function SignUpPage() {
               </div>
 
               {step === "signup" ? (
+                <>
                 <form onSubmit={handleSignUpSubmit} noValidate className="flex flex-col gap-5">
                   {/* Email */}
                   <div className="flex flex-col gap-1.5">
@@ -421,6 +424,8 @@ export default function SignUpPage() {
                     </div>
                   )}
                 </form>
+                <GoogleAuthButton mode="signup" />
+                </>
               ) : (
                 <form onSubmit={handleVerifySubmit} noValidate className="flex flex-col gap-5">
                   <div className="flex flex-col gap-1.5">
