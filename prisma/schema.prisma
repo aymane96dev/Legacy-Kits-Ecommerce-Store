@@ -62,17 +62,21 @@ model User {
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
-  userId          Int?        @map("user_id")
-  status          String      @default("pending")
-  totalGbp        Decimal     @map("total_gbp") @db.Decimal(10, 2)
-  currency        String      @default("GBP")
-  shippingAddress Json        @default("{}") @map("shipping_address")
-  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items           OrderItem[]
+  id                    Int         @id @default(autoincrement())
+  userId                Int?        @map("user_id")
+  status                String      @default("pending")
+  totalGbp              Decimal     @map("total_gbp") @db.Decimal(10, 2)
+  currency              String      @default("GBP")
+  shippingAddress       Json        @default("{}") @map("shipping_address")
+  stripeSessionId       String?     @unique @map("stripe_session_id")
+  stripePaymentIntentId String?     @unique @map("stripe_payment_intent_id")
+  paidAt                DateTime?   @map("paid_at") @db.Timestamptz(6)
+  createdAt             DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user                  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items                 OrderItem[]
 
+  @@index([status], map: "idx_orders_status")
   @@map("orders")
 }
 
