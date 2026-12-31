@@ -189,7 +189,7 @@ export function FavoritesDropdown() {
                   </Button>
 
                   <Link
-                    href="/products"
+                    href="/favorites"
                     onClick={() => setIsOpen(false)}
                     className="flex-1"
                   >

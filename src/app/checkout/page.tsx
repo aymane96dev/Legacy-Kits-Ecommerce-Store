@@ -36,8 +36,10 @@ export default function CheckoutPage() {
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
-  const [shippingAddress, setShippingAddress] = useState("14 Via Brera, 20121 Milano MI, Italy");
-  const [addressDraft, setAddressDraft] = useState("14 Via Brera, 20121 Milano MI, Italy");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [shippingAddress, setShippingAddress] = useState("");
+  const [addressDraft, setAddressDraft] = useState("");
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [expiryMonth, setExpiryMonth] = useState("08");
   const [expiryYear, setExpiryYear] = useState("2029");
@@ -73,9 +75,43 @@ export default function CheckoutPage() {
   const discountGbp = promoApplied ? totalPriceInGbp * 0.1 : 0;
   const finalTotalGbp = Math.max(0, totalPriceInGbp - discountGbp + shippingGbp);
 
-  const handleCompleteOrder = () => {
-    setOrderConfirmed(true);
-    clearCart();
+  const handleCompleteOrder = async () => {
+    setCheckoutError(null);
+
+    if (shippingMethod === "express" && !shippingAddress.trim()) {
+      setCheckoutError("Please enter your shipping address before completing your order.");
+      setIsAddressModalOpen(true);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            productId: item.id,
+            quantity: item.quantity,
+          })),
+          shippingMethod,
+          shippingAddress: { address: shippingAddress },
+          promoCode: promoApplied ? promoCode : undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setCheckoutError(data.error || "Unable to start checkout. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      window.location.href = data.url;
+    } catch {
+      setCheckoutError("Network error while connecting to payment provider.");
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -147,7 +183,9 @@ export default function CheckoutPage() {
                         Default
                       </span>
                     </p>
-                    <p className="text-[#414844]">{shippingAddress}</p>
+                    <p className={shippingAddress ? "text-[#414844]" : "text-[#BA172B] font-medium"}>
+                      {shippingAddress || "No shipping address entered — click Edit to add"}
+                    </p>
                     <p className="text-[#414844] text-[12.5px]">{user.email}</p>
                   </div>
                 </div>
@@ -167,11 +205,10 @@ export default function CheckoutPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Delivery method">
                 <label
-                  className={`cursor-pointer rounded-lg p-4 flex items-start gap-3 transition-colors ${
-                    shippingMethod === "express"
-                      ? "border-2 border-[#163829] bg-[#F7F4EF]"
-                      : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF]/70"
-                  }`}
+                  className={`cursor-pointer rounded-lg p-4 flex items-start gap-3 transition-colors ${shippingMethod === "express"
+                    ? "border-2 border-[#163829] bg-[#F7F4EF]"
+                    : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF]/70"
+                    }`}
                 >
                   <input
                     type="radio"
@@ -190,11 +227,10 @@ export default function CheckoutPage() {
                 </label>
 
                 <label
-                  className={`cursor-pointer rounded-lg p-4 flex items-start gap-3 transition-colors ${
-                    shippingMethod === "pickup"
-                      ? "border-2 border-[#163829] bg-[#F7F4EF]"
-                      : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF]/70"
-                  }`}
+                  className={`cursor-pointer rounded-lg p-4 flex items-start gap-3 transition-colors ${shippingMethod === "pickup"
+                    ? "border-2 border-[#163829] bg-[#F7F4EF]"
+                    : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF]/70"
+                    }`}
                 >
                   <input
                     type="radio"
@@ -219,215 +255,6 @@ export default function CheckoutPage() {
               </div>
             </section>
 
-            {/* Card 2: Payment Method */}
-            <section className="bg-[#FCF9F5] border border-[#DCDAD6] rounded-xl p-6 sm:p-7 flex flex-col gap-5 shadow-sm">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#143728] text-[#FCF9F5] font-heading text-xs font-semibold flex items-center justify-center">
-                    2
-                  </span>
-                  <h2 className="font-heading text-lg font-semibold tracking-wide uppercase text-[#1C1C1A]">
-                    PAYMENT METHOD
-                  </h2>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#6E726E]">
-                  <span className="px-2 py-0.5 rounded bg-[#F7F4EF] border border-[#DCDAD6] text-[#1C1C1A]">VISA</span>
-                  <span className="px-2 py-0.5 rounded bg-[#F7F4EF] border border-[#DCDAD6] text-[#1C1C1A]">MC</span>
-                  <span className="px-2 py-0.5 rounded bg-[#F7F4EF] border border-[#DCDAD6] text-[#1C1C1A]">AMEX</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 p-1 rounded-lg bg-[#F7F4EF] border border-[#DCDAD6]" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={paymentTab === "card"}
-                  onClick={() => setPaymentTab("card")}
-                  className={`py-2 px-3 rounded-md text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    paymentTab === "card"
-                      ? "bg-[#FCF9F5] border border-[#DCDAD6] shadow-sm text-[#1C1C1A]"
-                      : "text-[#414844] hover:text-[#1C1C1A]"
-                  }`}
-                >
-                  <CreditCard className="w-4 h-4 text-[#163829]" />
-                  <span>Card</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={paymentTab === "apple"}
-                  onClick={() => setPaymentTab("apple")}
-                  className={`py-2 px-3 rounded-md text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    paymentTab === "apple"
-                      ? "bg-[#FCF9F5] border border-[#DCDAD6] shadow-sm text-[#1C1C1A]"
-                      : "text-[#414844] hover:text-[#1C1C1A]"
-                  }`}
-                >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Apple Pay</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={paymentTab === "wire"}
-                  onClick={() => setPaymentTab("wire")}
-                  className={`py-2 px-3 rounded-md text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    paymentTab === "wire"
-                      ? "bg-[#FCF9F5] border border-[#DCDAD6] shadow-sm text-[#1C1C1A]"
-                      : "text-[#414844] hover:text-[#1C1C1A]"
-                  }`}
-                >
-                  <Landmark className="w-4 h-4" />
-                  <span>Bank Wire</span>
-                </button>
-              </div>
-
-              {paymentTab === "card" && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="card-number" className="text-[11px] font-semibold tracking-wider uppercase text-[#1C1C1A]">
-                      CARD NUMBER
-                    </label>
-                    <div className="flex items-center px-3.5 bg-[#F7F4EF] border border-[#DCDAD6] rounded-lg focus-within:bg-white focus-within:border-[#163829]">
-                      <CreditCard className="w-4 h-4 text-[#6E726E] shrink-0" />
-                      <input
-                        id="card-number"
-                        type="text"
-                        defaultValue="4532 •••• •••• 8841"
-                        className="w-full bg-transparent border-0 text-[14px] text-[#1C1C1A] px-2.5 py-3 focus:outline-none tabular-nums"
-                      />
-                      <span className="text-[11px] font-bold tracking-wider text-[#143728] shrink-0">VISA</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div ref={expiryPickerRef} className="relative flex flex-col gap-1.5">
-                      <label htmlFor="card-expiry" className="text-[11px] font-semibold tracking-wider uppercase text-[#1C1C1A]">
-                        EXPIRY DATE
-                      </label>
-                      <div className="flex items-center px-3.5 bg-[#F7F4EF] border border-[#DCDAD6] rounded-lg focus-within:bg-white focus-within:border-[#163829]">
-                        <input
-                          id="card-expiry"
-                          type="text"
-                          readOnly
-                          value={`${expiryMonth} / ${expiryYear.slice(-2)}`}
-                          onClick={() => setIsExpiryPickerOpen((prev) => !prev)}
-                          className="w-full bg-transparent border-0 text-[14px] text-[#1C1C1A] py-3 px-0 focus:outline-none tabular-nums cursor-pointer"
-                        />
-                        <button
-                          type="button"
-                          aria-label="Toggle expiry date picker"
-                          onClick={() => setIsExpiryPickerOpen((prev) => !prev)}
-                          className="text-[#6E726E] hover:text-[#163829] transition-colors shrink-0 cursor-pointer p-1"
-                        >
-                          <Calendar className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      {isExpiryPickerOpen && (
-                        <div className="absolute left-0 top-full mt-2 z-30 w-64 rounded-xl border border-[#DCDAD6] bg-[#FCF9F5] p-3.5 shadow-lg">
-                          <div className="flex items-center justify-between gap-2 mb-3">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#414844]">
-                              Year
-                            </span>
-                            <select
-                              aria-label="Select expiry year"
-                              value={expiryYear}
-                              onChange={(e) => setExpiryYear(e.target.value)}
-                              className="bg-[#F7F4EF] border border-[#DCDAD6] rounded-md text-xs font-semibold text-[#1C1C1A] px-2.5 py-1.5 focus:outline-none focus:border-[#163829] tabular-nums"
-                            >
-                              {Array.from({ length: 11 }, (_, i) => String(2026 + i)).map((y) => (
-                                <option key={y} value={y}>
-                                  {y}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {[
-                              { num: "01", label: "Jan" },
-                              { num: "02", label: "Feb" },
-                              { num: "03", label: "Mar" },
-                              { num: "04", label: "Apr" },
-                              { num: "05", label: "May" },
-                              { num: "06", label: "Jun" },
-                              { num: "07", label: "Jul" },
-                              { num: "08", label: "Aug" },
-                              { num: "09", label: "Sep" },
-                              { num: "10", label: "Oct" },
-                              { num: "11", label: "Nov" },
-                              { num: "12", label: "Dec" },
-                            ].map((m) => (
-                              <button
-                                key={m.num}
-                                type="button"
-                                onClick={() => {
-                                  setExpiryMonth(m.num);
-                                  setIsExpiryPickerOpen(false);
-                                }}
-                                className={`py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                                  expiryMonth === m.num
-                                    ? "bg-[#143728] text-[#FCF9F5]"
-                                    : "bg-[#F7F4EF] text-[#1C1C1A] hover:bg-[#DDE4DE]"
-                                }`}
-                              >
-                                {m.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="card-cvc" className="text-[11px] font-semibold tracking-wider uppercase text-[#1C1C1A]">
-                        CVC / CVV
-                      </label>
-                      <div className="flex items-center px-3.5 bg-[#F7F4EF] border border-[#DCDAD6] rounded-lg focus-within:bg-white focus-within:border-[#163829]">
-                        <input
-                          id="card-cvc"
-                          type="password"
-                          defaultValue="842"
-                          maxLength={4}
-                          className="w-full bg-transparent border-0 text-[14px] text-[#1C1C1A] py-3 px-0 focus:outline-none tabular-nums"
-                        />
-                        <Lock className="w-4 h-4 text-[#6E726E] shrink-0" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="card-name" className="text-[11px] font-semibold tracking-wider uppercase text-[#1C1C1A]">
-                      NAME ON CARD
-                    </label>
-                    <input
-                      id="card-name"
-                      type="text"
-                      defaultValue={user.fullName}
-                      className="w-full bg-[#F7F4EF] border border-[#DCDAD6] rounded-lg text-[14px] text-[#1C1C1A] px-3.5 py-3 focus:bg-white focus:border-[#163829] focus:outline-none"
-                    />
-                  </div>
-
-                  <label className="inline-flex items-center gap-2.5 pt-1 cursor-pointer select-none">
-                    <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-[#DCDAD6] accent-[#163829]" />
-                    <span className="text-[13px] text-[#414844]">Billing address is the same as my shipping address</span>
-                  </label>
-                </div>
-              )}
-
-              {paymentTab === "apple" && (
-                <div className="rounded-lg bg-[#F7F4EF] border border-[#DCDAD6] p-5 text-center text-[13.5px] text-[#414844]">
-                  Express Apple Pay authorization will open when you click the purchase button below.
-                </div>
-              )}
-
-              {paymentTab === "wire" && (
-                <div className="rounded-lg bg-[#F7F4EF] border border-[#DCDAD6] p-5 text-[13.5px] text-[#414844]">
-                  Reserve your kits for 48 hours while completing an IBAN / SWIFT archival wire transfer.
-                </div>
-              )}
-            </section>
           </div>
 
           {/* RIGHT COLUMN: Sticky Order Summary & Final Pay CTA */}
@@ -543,13 +370,46 @@ export default function CheckoutPage() {
                 {/* Final Buy-Now Action */}
                 <button
                   type="button"
-                  disabled={items.length === 0 || orderConfirmed}
+                  disabled={items.length === 0 || isSubmitting || orderConfirmed}
                   onClick={handleCompleteOrder}
                   className="w-full bg-[#BA172B] hover:bg-[#93001B] disabled:opacity-50 text-white text-xs font-semibold tracking-widest uppercase py-4 px-6 rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Lock className="w-4 h-4" />
-                  <span>PAY {formatPrice(finalTotalGbp)} &amp; COMPLETE ORDER</span>
+                  <span>
+                    {isSubmitting
+                      ? "REDIRECTING TO STRIPE..."
+                      : `PAY ${formatPrice(finalTotalGbp)} & COMPLETE ORDER`}
+                  </span>
                 </button>
+
+                {checkoutError && (
+                  <div className="rounded-lg border border-[#BA172B]/30 bg-[#BA172B]/10 p-3 text-[12px] text-[#BA172B]">
+                    {checkoutError}
+                  </div>
+                )}
+
+                {/* Pay With Section */}
+                <div className="border-t border-[#DCDAD6] pt-4 space-y-2.5">
+                  <h3 className="text-2xl font-heading font-semibold tracking-widest uppercase text-[#1C1C1A]">
+                    Pay with
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { name: "Visa", src: "/images/payments/Visa.png" },
+                      { name: "MasterCard", src: "/images/payments/MasterCard.png" },
+                      { name: "UnionPay", src: "/images/payments/UnionPay.png" },
+                      { name: "JCB", src: "/images/payments/JCB.png" },
+                      { name: "American Express", src: "/images/payments/AmericanExpress.png" },
+                    ].map((brand) => (
+                      <img
+                        key={brand.name}
+                        src={brand.src}
+                        alt={brand.name}
+                        className="h-7 w-auto rounded border border-[#DCDAD6] bg-white object-contain p-0.5"
+                      />
+                    ))}
+                  </div>
+                </div>
 
                 {orderConfirmed && (
                   <div className="rounded-lg border border-[#163829]/30 bg-[#DDE4DE]/60 p-4 text-[13px] text-[#163829] flex items-start gap-2.5">

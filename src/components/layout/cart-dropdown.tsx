@@ -248,7 +248,7 @@ export function CartDropdown() {
                   </Button>
 
                   <Link
-                    href="/cart"
+                    href="/checkout"
                     onClick={() => setIsOpen(false)}
                     className="flex-1"
                   >
