@@ -51,14 +51,31 @@ model ProductImage {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  fullName     String   @map("full_name")
-  passwordHash String   @map("password_hash")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  orders       Order[]
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  fullName       String          @map("full_name")
+  phoneNumber    String?         @map("phone_number")
+  passwordHash   String          @map("password_hash")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  orders         Order[]
+  sizingPassport SizingPassport?
 
   @@map("users")
+}
+
+model SizingPassport {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique @map("user_id")
+  unit             String   @default("in")
+  preferredSize    String   @default("L") @map("preferred_size")
+  eraCut           String   @default("Classic 90s") @map("era_cut")
+  notifySerieA     Boolean  @default(true) @map("notify_serie_a")
+  notifyLongSleeve Boolean  @default(true) @map("notify_long_sleeve")
+  notifyDeadstock  Boolean  @default(false) @map("notify_deadstock")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sizing_passports")
 }
 
 model Order {
@@ -75,19 +92,41 @@ model Order {
   updatedAt             DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   user                  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   items                 OrderItem[]
+  shippings             Shipping[]
 
   @@index([status], map: "idx_orders_status")
   @@map("orders")
 }
 
 model OrderItem {
-  id           Int     @id @default(autoincrement())
-  orderId      Int     @map("order_id")
-  productId    Int     @map("product_id")
+  id           Int       @id @default(autoincrement())
+  orderId      Int       @map("order_id")
+  productId    Int       @map("product_id")
+  shippingId   Int?      @map("shipping_id")
   quantity     Int
-  unitPriceGbp Decimal @map("unit_price_gbp") @db.Decimal(10, 2)
-  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product      Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  unitPriceGbp Decimal   @map("unit_price_gbp") @db.Decimal(10, 2)
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  shipping     Shipping? @relation(fields: [shippingId], references: [id], onDelete: SetNull)
 
   @@map("order_items")
+}
+
+model Shipping {
+  id             Int         @id @default(autoincrement())
+  orderId        Int         @map("order_id")
+  status         String      @default("processing")
+  carrier        String?
+  trackingNumber String?     @map("tracking_number")
+  trackingUrl    String?     @map("tracking_url")
+  shippedAt      DateTime?   @map("shipped_at") @db.Timestamptz(6)
+  deliveredAt    DateTime?   @map("delivered_at") @db.Timestamptz(6)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  items          OrderItem[]
+
+  @@index([orderId], map: "idx_shippings_order_id")
+  @@index([status], map: "idx_shippings_status")
+  @@map("shippings")
 }

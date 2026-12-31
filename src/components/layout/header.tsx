@@ -128,9 +128,8 @@ export function Header() {
                     {user.fullName}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#414844] transition-transform ${
-                      userMenuOpen ? "rotate-180" : ""
-                    }`}
+                    className={`w-4 h-4 text-[#414844] transition-transform ${userMenuOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -196,16 +195,6 @@ export function Header() {
                       >
                         <Heart className="w-[18px] h-[18px] text-[#163829]" />
                         <span className="flex-1">Saved Kits</span>
-                      </Link>
-
-                      <Link
-                        href="/12-point-auth"
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#1C1C1A] hover:bg-[#F1EDE9] transition-colors"
-                      >
-                        <ShieldCheck className="w-[18px] h-[18px] text-[#5E4200]" />
-                        <span className="flex-1">Provenance Certificates</span>
                       </Link>
                     </div>
 
