@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, User as UserIcon } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
+import { ToastNotification, ToastNotificationData } from "@/components/ui/ToastNotification";
 
 export default function AccountSettingsPage() {
   const router = useRouter();
@@ -19,6 +20,11 @@ export default function AccountSettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [notification, setNotification] = useState<ToastNotificationData | null>(null);
+
+  const showNotification = (type: "success" | "error", title: string, message: string) => {
+    setNotification({ id: Date.now(), type, title, message });
+  };
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -53,13 +59,18 @@ export default function AccountSettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setProfileStatus({ type: "error", message: data.error ?? "Unable to update profile." });
+        const errorMsg = data.error ?? "Unable to update profile.";
+        setProfileStatus({ type: "error", message: errorMsg });
+        showNotification("error", "Operation Failed", errorMsg);
         return;
       }
       await refreshSession();
       setProfileStatus({ type: "success", message: "Profile updated successfully." });
+      showNotification("success", "Profile Updated", "Your profile changes have been saved.");
     } catch {
-      setProfileStatus({ type: "error", message: "Network error. Please try again." });
+      const errorMsg = "Network error. Please try again.";
+      setProfileStatus({ type: "error", message: errorMsg });
+      showNotification("error", "Operation Failed", errorMsg);
     } finally {
       setSavingProfile(false);
     }
@@ -70,7 +81,9 @@ export default function AccountSettingsPage() {
     setPasswordStatus(null);
 
     if (newPassword !== confirmPassword) {
-      setPasswordStatus({ type: "error", message: "New password and confirmation do not match." });
+      const errorMsg = "New password and confirmation do not match.";
+      setPasswordStatus({ type: "error", message: errorMsg });
+      showNotification("error", "Operation Failed", errorMsg);
       return;
     }
 
@@ -88,15 +101,20 @@ export default function AccountSettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setPasswordStatus({ type: "error", message: data.error ?? "Unable to update password." });
+        const errorMsg = data.error ?? "Unable to update password.";
+        setPasswordStatus({ type: "error", message: errorMsg });
+        showNotification("error", "Operation Failed", errorMsg);
         return;
       }
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordStatus({ type: "success", message: "Password updated successfully." });
+      showNotification("success", "Password Updated", "Your password has been updated successfully.");
     } catch {
-      setPasswordStatus({ type: "error", message: "Network error. Please try again." });
+      const errorMsg = "Network error. Please try again.";
+      setPasswordStatus({ type: "error", message: errorMsg });
+      showNotification("error", "Operation Failed", errorMsg);
     } finally {
       setSavingPassword(false);
     }
@@ -279,6 +297,11 @@ export default function AccountSettingsPage() {
           </section>
         </div>
       </div>
+
+      <ToastNotification
+        notification={notification}
+        onClose={() => setNotification(null)}
+      />
     </div>
   );
 }

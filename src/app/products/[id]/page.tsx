@@ -22,6 +22,12 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
         orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
         take: 1,
       },
+      variants: {
+        include: {
+          inventory: true,
+        },
+        orderBy: { price: "asc" },
+      },
     },
   });
 
@@ -76,7 +82,24 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
     imageUrl: r.images[0]?.imageUrl ?? r.imageUrl ?? undefined,
   }));
 
-  return <ProductDetailClient kit={kit} relatedKits={relatedKits} />;
+  const variants = row.variants.map((v) => ({
+    id: v.id,
+    sku: v.sku,
+    size: v.size,
+    color: v.color,
+    price: Number(v.price),
+    compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice) : null,
+    isActive: v.isActive,
+    inventory: v.inventory
+      ? {
+          quantityAvailable: v.inventory.quantityAvailable,
+          quantityReserved: v.inventory.quantityReserved,
+          reorderLevel: v.inventory.reorderLevel,
+        }
+      : null,
+  }));
+
+  return <ProductDetailClient kit={kit} variants={variants} relatedKits={relatedKits} />;
 }
 
 export default function ProductDetailPage({ params }: ProductDetailPageProps) {

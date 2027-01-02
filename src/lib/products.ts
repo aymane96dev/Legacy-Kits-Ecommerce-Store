@@ -174,13 +174,18 @@ export async function queryProducts(
         orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
         take: 1,
       },
+      variants: {
+        include: {
+          inventory: true,
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
     take: limit,
     skip,
   });
 
-  const items: KitItem[] = rows.map((row) => ({
+  const items: (KitItem & { inStock: boolean })[] = rows.map((row) => ({
     id: String(row.id),
     club: row.club,
     nation: row.nation ?? undefined,
@@ -195,6 +200,12 @@ export async function queryProducts(
     story: row.story ?? undefined,
     features: row.features,
     imageUrl: row.images[0]?.imageUrl ?? row.imageUrl ?? undefined,
+    inStock:
+      row.variants.length > 0
+        ? row.variants.some(
+            (v) => v.isActive && Boolean(v.inventory && v.inventory.quantityAvailable > 0)
+          )
+        : row.stock > 0,
   }));
 
   return { items, total, page, limit, totalPages, facets };

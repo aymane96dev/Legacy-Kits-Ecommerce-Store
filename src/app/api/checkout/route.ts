@@ -15,7 +15,15 @@ interface CheckoutRequestBody {
   shippingMethod?: "express" | "pickup";
   shippingAddress?: Prisma.InputJsonValue;
   promoCode?: string;
+  currency?: string;
 }
+
+const CURRENCY_CONFIG: Record<string, { code: string; stripeCode: string; rate: number }> = {
+  USD: { code: "USD", stripeCode: "usd", rate: 1.28 },
+  EUR: { code: "EUR", stripeCode: "eur", rate: 1.17 },
+  GBP: { code: "GBP", stripeCode: "gbp", rate: 1.0 },
+  DH: { code: "DH", stripeCode: "mad", rate: 4.7 },
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -80,6 +88,10 @@ export async function POST(req: NextRequest) {
     const productById = new Map(products.map((p) => [String(p.id), p]));
     const productBySlug = new Map(products.map((p) => [p.slug, p]));
 
+    const selectedCurrencyKey =
+      typeof body.currency === "string" ? body.currency.toUpperCase() : "GBP";
+    const currencyConfig = CURRENCY_CONFIG[selectedCurrencyKey] ?? CURRENCY_CONFIG.GBP;
+
     let subtotalGbp = 0;
     const orderItemsData: {
       productId: number;
@@ -114,22 +126,23 @@ export async function POST(req: NextRequest) {
       }
 
       const unitPrice = Number(product.priceGbp);
+      const convertedUnitPrice = Number((unitPrice * currencyConfig.rate).toFixed(2));
       subtotalGbp += unitPrice * item.quantity;
 
       orderItemsData.push({
         productId: product.id,
         quantity: item.quantity,
-        unitPriceGbp: product.priceGbp,
+        unitPriceGbp: new Prisma.Decimal(convertedUnitPrice),
       });
 
       lineItems.push({
         price_data: {
-          currency: "gbp",
+          currency: currencyConfig.stripeCode,
           product_data: {
             name: `${product.club} ${product.season} (${product.type})`,
             description: `Condition: ${product.condition}`,
           },
-          unit_amount: Math.round(unitPrice * 100),
+          unit_amount: Math.round(convertedUnitPrice * 100),
         },
         quantity: item.quantity,
       });
@@ -137,29 +150,31 @@ export async function POST(req: NextRequest) {
 
     const shippingMethod = body.shippingMethod === "pickup" ? "pickup" : "express";
     const shippingGbp = shippingMethod === "express" ? 18 : 0;
+    const convertedShipping = Number((shippingGbp * currencyConfig.rate).toFixed(2));
 
     if (shippingGbp > 0) {
       lineItems.push({
         price_data: {
-          currency: "gbp",
+          currency: currencyConfig.stripeCode,
           product_data: {
             name: "Express Insured Shipping",
           },
-          unit_amount: shippingGbp * 100,
+          unit_amount: Math.round(convertedShipping * 100),
         },
         quantity: 1,
       });
     }
 
     const totalGbp = Number((subtotalGbp + shippingGbp).toFixed(2));
+    const convertedTotal = Number((totalGbp * currencyConfig.rate).toFixed(2));
 
     // Create pending order in PostgreSQL
     const order = await prisma.order.create({
       data: {
         userId,
         status: "pending",
-        totalGbp: new Prisma.Decimal(totalGbp),
-        currency: "GBP",
+        totalGbp: new Prisma.Decimal(convertedTotal),
+        currency: currencyConfig.code,
         shippingAddress: body.shippingAddress ?? {},
         items: {
           create: orderItemsData,
@@ -187,6 +202,27 @@ export async function POST(req: NextRequest) {
     await prisma.order.update({
       where: { id: order.id },
       data: { stripeSessionId: session.id },
+    });
+
+    await prisma.payment.create({
+      data: {
+        orderId: order.id,
+        status: "pending",
+        provider: "stripe",
+        amount: new Prisma.Decimal(convertedTotal),
+        currency: currencyConfig.code,
+        stripeSessionId: session.id,
+      },
+    });
+
+    await prisma.shipping.create({
+      data: {
+        orderId: order.id,
+        type: shippingGbp > 0 ? "paid" : "free",
+        amount: new Prisma.Decimal(convertedShipping),
+        currency: currencyConfig.code,
+        status: "processing",
+      },
     });
 
     return NextResponse.json({

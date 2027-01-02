@@ -77,6 +77,25 @@ export async function POST(req: NextRequest) {
           },
         });
 
+        await tx.payment.upsert({
+          where: { stripeSessionId: session.id },
+          update: {
+            status: "paid",
+            stripePaymentIntentId: paymentIntentId,
+            paidAt: new Date(),
+          },
+          create: {
+            orderId,
+            status: "paid",
+            provider: "stripe",
+            amount: existingOrder.totalGbp,
+            currency: existingOrder.currency,
+            stripeSessionId: session.id,
+            stripePaymentIntentId: paymentIntentId,
+            paidAt: new Date(),
+          },
+        });
+
         for (const item of existingOrder.items) {
           await tx.product.update({
             where: { id: item.productId },
@@ -96,6 +115,10 @@ export async function POST(req: NextRequest) {
       if (Number.isInteger(orderId) && orderId > 0) {
         await prisma.order.updateMany({
           where: { id: orderId, status: "pending" },
+          data: { status: "expired" },
+        });
+        await prisma.payment.updateMany({
+          where: { orderId, status: "pending" },
           data: { status: "expired" },
         });
       }

@@ -97,6 +97,7 @@ export default function CheckoutPage() {
           shippingMethod,
           shippingAddress: { address: shippingAddress },
           promoCode: promoApplied ? promoCode : undefined,
+          currency: currency.code,
         }),
       });
 

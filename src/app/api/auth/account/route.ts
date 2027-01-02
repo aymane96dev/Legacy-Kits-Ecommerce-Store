@@ -1,11 +1,14 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth";
-import { createSessionToken, getSessionUser, setSessionCookie } from "@/lib/session";
+import { createSessionToken, SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 
 export async function PATCH(request: Request) {
   try {
-    const sessionUser = await getSessionUser();
+    const cookieStore = await cookies();
+    const existingToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    const sessionUser = existingToken ? verifySessionToken(existingToken) : null;
     if (!sessionUser) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
@@ -44,14 +47,21 @@ export async function PATCH(request: Request) {
         select: { id: true, email: true, fullName: true },
       });
 
-      const token = await createSessionToken({
+      const token = createSessionToken({
         id: String(updated.id),
         email: updated.email,
         fullName: updated.fullName,
       });
-      await setSessionCookie(token);
+      const response = NextResponse.json({ user: updated });
+      response.cookies.set(SESSION_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24,
+      });
 
-      return NextResponse.json({ user: updated });
+      return response;
     }
 
     if (body.action === "password") {

@@ -9,6 +9,8 @@ import {
   BookOpen,
   ChevronRight,
   Hourglass,
+  Minus,
+  Plus,
   ShoppingBag,
   Zap,
 } from "lucide-react";
@@ -18,8 +20,26 @@ import { useCurrency } from "@/context/currency-context";
 import { useAuth } from "@/context/auth-context";
 import { PriceDisplay } from "@/components/common/price-display";
 
+export interface ProductVariantInventory {
+  quantityAvailable: number;
+  quantityReserved: number;
+  reorderLevel: number;
+}
+
+export interface ProductVariantItem {
+  id: string;
+  sku: string;
+  size: string;
+  color: string;
+  price: number;
+  compareAtPrice: number | null;
+  isActive: boolean;
+  inventory?: ProductVariantInventory | null;
+}
+
 interface ProductDetailClientProps {
   kit: KitItem & { stock: number };
+  variants?: ProductVariantItem[];
   relatedKits: KitItem[];
 }
 
@@ -30,26 +50,58 @@ const SIZES = [
   { label: "XL", measure: 'Pit-to-pit: 22.5" • Length: 29.8"' },
 ];
 
-export function ProductDetailClient({ kit, relatedKits }: ProductDetailClientProps) {
+export function ProductDetailClient({ kit, variants = [], relatedKits }: ProductDetailClientProps) {
   const router = useRouter();
-  const { addToCart } = useCart();
+  const { items, addToCart, updateQuantity } = useCart();
   const { formatPrice } = useCurrency();
   const { user } = useAuth();
 
-  const [selectedSize, setSelectedSize] = useState("L");
+  const isVariantInStock = (v: ProductVariantItem) =>
+    v.isActive && Boolean(v.inventory && v.inventory.quantityAvailable > 0);
+  const activeVariants = variants.filter(isVariantInStock);
+  const defaultVariant = activeVariants[0] ?? variants[0] ?? null;
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    defaultVariant?.id ?? null
+  );
+  const [selectedSize, setSelectedSize] = useState(defaultVariant?.size ?? "L");
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  const selectedVariant =
+    variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;
+  const displayPrice = selectedVariant ? selectedVariant.price : kit.price;
+  const displayCompareAtPrice = selectedVariant?.compareAtPrice ?? null;
+  const selectedInventory = selectedVariant?.inventory ?? null;
+  const availableUnits = selectedInventory
+    ? selectedInventory.quantityAvailable
+    : variants.length > 0
+      ? 0
+      : kit.stock;
+  const isOutOfStock =
+    (variants.length > 0 && activeVariants.length === 0) || availableUnits <= 0;
+  const cartQuantity = items.find((item) => item.id === kit.id)?.quantity ?? 0;
+  const isLowStock =
+    selectedInventory !== null &&
+    availableUnits > 0 &&
+    availableUnits <= selectedInventory.reorderLevel;
+
   const currentMeasure =
-    SIZES.find((s) => s.label === selectedSize)?.measure ?? SIZES[2].measure;
+    SIZES.find((s) => s.label === (selectedVariant?.size ?? selectedSize))?.measure ??
+    SIZES[2].measure;
 
   const handleAddToBag = () => {
-    addToCart(kit);
+    addToCart({
+      ...kit,
+      price: displayPrice,
+    });
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   const handleBuyNow = () => {
-    addToCart(kit);
+    addToCart({
+      ...kit,
+      price: displayPrice,
+    });
     if (!user) {
       router.push("/login?redirect=/checkout");
       return;
@@ -86,7 +138,9 @@ export function ProductDetailClient({ kit, relatedKits }: ProductDetailClientPro
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#BA172B]/10 border border-[#BA172B]/25 text-[11px] font-semibold text-[#BA172B]">
                 <Hourglass className="w-3.5 h-3.5" />
-                {kit.stock <= 1 ? "Only 1 in Vault" : `${kit.stock} in Vault`}
+                {isOutOfStock
+                  ? "0 units in stock • Out of Stock"
+                  : `${availableUnits} ${availableUnits === 1 ? "unit" : "units"} in stock${isLowStock ? " • Low Stock" : ""}`}
               </span>
             </div>
 
@@ -136,9 +190,14 @@ export function ProductDetailClient({ kit, relatedKits }: ProductDetailClientPro
                 <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-lg bg-[#143728] border border-[#B4995E]/70 shadow-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#ECC070] shrink-0" aria-hidden="true" />
                   <PriceDisplay
-                    amountInGbp={kit.price}
+                    amountInGbp={displayPrice}
                     className="font-heading text-[24px] font-bold tracking-wide text-[#FCF9F5] tabular-nums leading-none"
                   />
+                  {displayCompareAtPrice && displayCompareAtPrice > displayPrice && (
+                    <span className="ml-2 text-xs text-[#FCF9F5]/65 line-through tabular-nums">
+                      {formatPrice(displayCompareAtPrice)}
+                    </span>
+                  )}
                 </div>
                 <span className="text-[11px] text-[#414844]">Insured archival dispatch included</span>
               </div>
@@ -173,46 +232,162 @@ export function ProductDetailClient({ kit, relatedKits }: ProductDetailClientPro
               ))}
             </div>
 
-            {/* Size Selector */}
+            {/* Variant / Size Selector */}
             <div className="flex flex-col gap-2.5 border-t border-[#DCDAD6] pt-4">
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="font-semibold uppercase tracking-wider text-[#1C1C1A]">
-                  Select Archive Size
+                  {variants.length > 0 ? "Select Archive Variant" : "Select Archive Size"}
                 </span>
                 <span className="text-[#414844] tabular-nums">{currentMeasure}</span>
               </div>
-              <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Archive kit size">
-                {SIZES.map((s) => (
-                  <button
-                    key={s.label}
-                    type="button"
-                    onClick={() => setSelectedSize(s.label)}
-                    className={`py-2.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
-                      selectedSize === s.label
-                        ? "border-2 border-[#143728] bg-[#143728] text-[#FCF9F5]"
-                        : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF] text-[#1C1C1A]"
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+              {variants.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Archive kit variants">
+                  {variants.map((variant) => {
+                    const isSelected = selectedVariant?.id === variant.id;
+                    const canSelect = isVariantInStock(variant);
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        disabled={!canSelect}
+                        onClick={() => {
+                          setSelectedVariantId(variant.id);
+                          setSelectedSize(variant.size);
+                        }}
+                        className={`p-3 rounded-lg text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                          isSelected
+                            ? "border-2 border-[#143728] bg-[#143728] text-[#FCF9F5]"
+                            : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF] text-[#1C1C1A]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-bold">{variant.size}</span>
+                          <span
+                            className={`text-[12px] font-semibold tabular-nums ${
+                              isSelected ? "text-[#ECC070]" : "text-[#143728]"
+                            }`}
+                          >
+                            {formatPrice(variant.price)}
+                          </span>
+                        </div>
+                        <p
+                          className={`mt-0.5 text-[11px] font-medium truncate ${
+                            isSelected ? "text-[#FCF9F5]/85" : "text-[#414844]"
+                          }`}
+                        >
+                          {variant.color}
+                        </p>
+                        <p
+                          className={`mt-1 text-[10px] font-mono tracking-wide truncate ${
+                            isSelected ? "text-[#FCF9F5]/65" : "text-[#6E726E]"
+                          }`}
+                        >
+                          {variant.sku}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Archive kit size">
+                  {SIZES.map((s) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => setSelectedSize(s.label)}
+                      className={`py-2.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
+                        selectedSize === s.label
+                          ? "border-2 border-[#143728] bg-[#143728] text-[#FCF9F5]"
+                          : "border border-[#DCDAD6] bg-[#FCF9F5] hover:bg-[#F7F4EF] text-[#1C1C1A]"
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {variants.some((v) => v.inventory) && (
+                <div className="mt-1 flex items-start gap-2.5 rounded-xl border border-[#143728]/20 bg-[#FCF9F5] px-3.5 py-2.5 shadow-sm">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#143728]" aria-hidden="true" />
+                  <p className="text-[12px] leading-relaxed text-[#414844]">
+                    <span className="font-semibold text-[#1C1C1A]">Live Vault Stock: </span>
+                    {variants
+                      .filter((v) => v.inventory && v.inventory.quantityAvailable > 0)
+                      .map(
+                        (v) =>
+                          `Size ${v.size}: ${v.inventory!.quantityAvailable} ${
+                            v.inventory!.quantityAvailable === 1 ? "unit" : "units"
+                          } in stock`
+                      )
+                      .join(" • ") || "All variants currently out of stock"}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Primary Actions */}
+            {selectedInventory && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCDAD6] bg-[#F7F4EF] px-3.5 py-2.5 text-[12px] text-[#414844]">
+                <span>
+                  Available: <strong className="text-[#1C1C1A]">{selectedInventory.quantityAvailable}</strong>
+                </span>
+                <span>
+                  Reserved: <strong className="text-[#1C1C1A]">{selectedInventory.quantityReserved}</strong>
+                </span>
+                <span>
+                  Reorder Threshold: <strong className="text-[#1C1C1A]">{selectedInventory.reorderLevel}</strong>
+                </span>
+              </div>
+            )}
+
+            {/* Cart Quantity Counter */}
+            <div className="flex items-center justify-between rounded-lg border border-[#DCDAD6] bg-[#FCF9F5] px-4 py-2.5">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-[#1C1C1A]">
+                In Your Bag
+              </span>
+              <div className="inline-flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity in bag"
+                  disabled={cartQuantity <= 0}
+                  onClick={() => updateQuantity(kit.id, -1)}
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCDAD6] bg-[#F7F4EF] text-[#1C1C1A] transition-colors hover:bg-[#143728] hover:text-[#FCF9F5] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span
+                  aria-live="polite"
+                  className="min-w-[1.5rem] text-center text-[14px] font-bold tabular-nums text-[#1C1C1A]"
+                >
+                  {cartQuantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity in bag"
+                  disabled={isOutOfStock || cartQuantity >= availableUnits}
+                  onClick={() => addToCart({ ...kit, price: displayPrice })}
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCDAD6] bg-[#F7F4EF] text-[#1C1C1A] transition-colors hover:bg-[#143728] hover:text-[#FCF9F5] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row items-stretch gap-3 pt-1">
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleAddToBag}
-                className="flex-1 bg-[#0E0E0C] hover:bg-[#143728] text-[#FCF9F5] px-5 py-3.5 rounded-lg text-[12px] font-semibold tracking-widest uppercase inline-flex items-center justify-center gap-2.5 shadow-sm transition-colors cursor-pointer"
+                className="flex-1 bg-[#0E0E0C] hover:bg-[#143728] disabled:opacity-50 disabled:cursor-not-allowed text-[#FCF9F5] px-5 py-3.5 rounded-lg text-[12px] font-semibold tracking-widest uppercase inline-flex items-center justify-center gap-2.5 shadow-sm transition-colors cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 text-[#ECC070]" />
-                <span>{addedFeedback ? "Added to Bag" : "Add to Bag"}</span>
+                <span>{isOutOfStock ? "Out of Stock" : addedFeedback ? "Added to Bag" : "Add to Bag"}</span>
               </button>
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleBuyNow}
-                className="flex-1 bg-[#BA172B] hover:bg-[#93001B] text-white px-5 py-3.5 rounded-lg text-[12px] font-semibold tracking-widest uppercase inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                className="flex-1 bg-[#BA172B] hover:bg-[#93001B] disabled:opacity-50 disabled:cursor-not-allowed text-white px-5 py-3.5 rounded-lg text-[12px] font-semibold tracking-widest uppercase inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
                 <span>Buy Now</span>
